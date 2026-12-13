@@ -1,0 +1,592 @@
+Index: demo/src/main/java/com/example/demo/dto/AccounResponse.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.demo.dto;\r\n\r\npublic record AccounResponse() {\r\n}\r\n
+===================================================================
+diff --git a/demo/src/main/java/com/example/demo/dto/AccounResponse.java b/demo/src/main/java/com/example/demo/dto/AccounResponse.java
+--- a/demo/src/main/java/com/example/demo/dto/AccounResponse.java	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/java/com/example/demo/dto/AccounResponse.java	(date 1796349188175)
+@@ -1,4 +1,19 @@
+ package com.example.demo.dto;
+ 
+-public record AccounResponse() {
+-}
++import com.example.demo.entity.Account;
++
++import java.math.BigDecimal;
++
++public record AccounResponse(
++        Integer id,
++        String accountName,
++        BigDecimal balance
++) {
++    public static AccounResponse toAccountEntity(Account account) {
++        return new AccounResponse(
++                account.getId(),
++                account.getAccountName(),
++                account.getBalance()
++        );
++    }
++}
+\ No newline at end of file
+Index: demo/src/main/java/com/example/demo/dto/AccountRequest.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.demo.dto;\r\n\r\npublic record AccountRequest() {\r\n}\r\n
+===================================================================
+diff --git a/demo/src/main/java/com/example/demo/dto/AccountRequest.java b/demo/src/main/java/com/example/demo/dto/AccountRequest.java
+--- a/demo/src/main/java/com/example/demo/dto/AccountRequest.java	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/java/com/example/demo/dto/AccountRequest.java	(date 1796953483538)
+@@ -1,4 +1,26 @@
+ package com.example.demo.dto;
+ 
+-public record AccountRequest() {
+-}
++import com.example.demo.entity.Account;
++import jakarta.validation.constraints.NotBlank;
++import jakarta.validation.constraints.NotNull;
++
++import java.math.BigDecimal;
++
++public record AccountRequest(
++        @NotBlank(message ="Account is required")
++        String accountName,
++
++        @NotNull(message ="Balance is required")
++        BigDecimal balance
++
++
++) {
++
++    /*public Account toEntity() {
++        Account account = new Account();
++        account.setAccountName(accountName);
++        account.setBalance(balance);
++        return account;
++    }*/
++
++}
+\ No newline at end of file
+Index: demo/src/main/java/com/example/demo/Controller/CustomerController.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.demo.Controller;\r\n\r\npublic class CustomerController {\r\n}\r\n
+===================================================================
+diff --git a/demo/src/main/java/com/example/demo/Controller/CustomerController.java b/demo/src/main/java/com/example/demo/Controller/CustomerController.java
+--- a/demo/src/main/java/com/example/demo/Controller/CustomerController.java	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/java/com/example/demo/Controller/CustomerController.java	(date 1796749155366)
+@@ -1,4 +1,51 @@
+ package com.example.demo.Controller;
+ 
++import com.example.demo.dto.CustomerRequest;
++import com.example.demo.dto.CustomerResponse;
++import com.example.demo.Service.CustomerService;
++import jakarta.validation.Valid;
++import org.springframework.http.HttpStatus;
++import org.springframework.web.bind.annotation.*;
++import org.springframework.web.server.ResponseStatusException;
++
++import java.util.List;
++
++@RestController
++@RequestMapping("/customers")
+ public class CustomerController {
+-}
++
++    private final CustomerService customerService;
++
++    public CustomerController(CustomerService customerService) {
++        this.customerService = customerService;
++    }
++
++    @PostMapping
++    @ResponseStatus(HttpStatus.CREATED)
++    public CustomerResponse saveCustomer(@Valid @RequestBody CustomerRequest customerRequest) {
++        return customerService.saveCustomer(customerRequest);
++    }
++
++    @GetMapping
++    public List<CustomerResponse> getAllCustomers() {
++        return customerService.getAllCustomers();
++    }
++
++    @GetMapping("/{id}")
++    public CustomerResponse getCustomerById(@PathVariable long id) {
++        return customerService.getCustomerById(id)
++                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found: " + id));
++    }
++
++    @PutMapping("/{id}")
++    public CustomerResponse updateCustomer(@PathVariable long id,
++                                           @Valid @RequestBody CustomerRequest customerRequest) {
++        return customerService.updateCustomer(id, customerRequest);
++    }
++
++    @DeleteMapping("/{id}")
++    @ResponseStatus(HttpStatus.NO_CONTENT)
++    public void deleteCustomer(@PathVariable long id) {
++        customerService.deleteCustomer(id);
++    }
++}
+\ No newline at end of file
+Index: demo/src/main/java/com/example/demo/dto/CustomerResponse.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.demo.dto;\r\n\r\npublic class CustomerResponse {\r\n}\r\n
+===================================================================
+diff --git a/demo/src/main/java/com/example/demo/dto/CustomerResponse.java b/demo/src/main/java/com/example/demo/dto/CustomerResponse.java
+--- a/demo/src/main/java/com/example/demo/dto/CustomerResponse.java	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/java/com/example/demo/dto/CustomerResponse.java	(date 1796749052027)
+@@ -1,4 +1,19 @@
+ package com.example.demo.dto;
+ 
+-public class CustomerResponse {
+-}
++import com.example.demo.entity.Customer;
++
++public record CustomerResponse(
++        Long id,
++        String fullName,
++        String email,
++        String phone
++) {
++    public static CustomerResponse toCustomerEntity(Customer customer) {
++        return new CustomerResponse(
++                customer.getId(),
++                customer.getFullName(),
++                customer.getEmail(),
++                customer.getPhone()
++        );
++    }
++}
+\ No newline at end of file
+Index: demo/src/main/java/com/example/demo/dto/StudentCourseResponse.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.demo.dto;\r\n\r\npublic class StudentCourseResponse {\r\n}\r\n
+===================================================================
+diff --git a/demo/src/main/java/com/example/demo/dto/StudentCourseResponse.java b/demo/src/main/java/com/example/demo/dto/StudentCourseResponse.java
+--- a/demo/src/main/java/com/example/demo/dto/StudentCourseResponse.java	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/java/com/example/demo/dto/StudentCourseResponse.java	(date 1795713342050)
+@@ -1,4 +1,16 @@
+ package com.example.demo.dto;
++import lombok.AllArgsConstructor;
++import lombok.Getter;
++import lombok.NoArgsConstructor;
++import lombok.Setter;
+ 
++import java.util.List;
++@Getter
++@Setter
++@NoArgsConstructor //Constructor គ្មាន Parameter
++@AllArgsConstructor// Constructor មាន Parameter ទាំងអស់
+ public class StudentCourseResponse {
++    private int studentId;
++    private String studentName;
++    private List<CourseResponse> courses;
+ }
+Index: demo/src/main/java/com/example/demo/Controller/CourseController.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.demo.Controller;\r\n\r\npublic class CourseController {\r\n}\r\n
+===================================================================
+diff --git a/demo/src/main/java/com/example/demo/Controller/CourseController.java b/demo/src/main/java/com/example/demo/Controller/CourseController.java
+--- a/demo/src/main/java/com/example/demo/Controller/CourseController.java	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/java/com/example/demo/Controller/CourseController.java	(date 1795884520162)
+@@ -1,4 +1,75 @@
+ package com.example.demo.Controller;
++import com.example.demo.Course;
++import com.example.demo.Service.CourseService;
++import com.example.demo.dto.CourseResponse;
++import com.example.demo.dto.StudentCourseResponse;
++import org.springframework.http.HttpStatus;
++import org.springframework.http.ResponseEntity;
++import org.springframework.web.bind.annotation.*;
++import  java.util.List;
+ 
++@RestController
++@RequestMapping("/courses")
+ public class CourseController {
++    private final CourseService courseService;
++
++    public  CourseController (CourseService courseService){
++        this.courseService= courseService;
++    }
++    //update
++    @PutMapping("/{id}")
++    public Course updateCoures(
++            @PathVariable int id,
++            @RequestBody Course course
++    ){
++        return courseService.updateCourse(id, course);
++    }
++    @PostMapping("/student/{studentId}/course/{courseId}")
++    public Course addCourseToStudent(
++            @PathVariable int studentId,
++            @PathVariable int courseId
++    ){
++        return courseService.addCourseToStudent(studentId,courseId);
++    }
++    @GetMapping("/student/{studentId}")
++    public List<Course> getCoursesByStudent(
++            @PathVariable int studentId) {
++
++        return courseService.getCoursesByStudent(studentId);
++    }
++    @GetMapping("/dto")
++    public List<CourseResponse> getAllCoursesDTO(){
++        return courseService.getAllCoursesDTO();
++    }
++    @GetMapping("/student/{studentId}/dto")
++    public StudentCourseResponse getStudentCoursesDTO(
++            @PathVariable int studentId
++    ){
++        return courseService.getStudentCoursesDTO(studentId);
++    }
++
++    @GetMapping
++    public ResponseEntity<List<Course>> getAllCourses() {
++
++        return ResponseEntity.ok(
++                courseService.getAllCourses()
++        );
++    }
++    @PostMapping
++    public ResponseEntity<Course> createCourse(
++            @RequestBody Course course
++    ){
++        Course savedCourse=courseService.createCourse(course);
++        return  ResponseEntity
++                .status(HttpStatus.CREATED)
++                .body(savedCourse);
++    }
++    @DeleteMapping("/{id}")
++    public ResponseEntity<Void> deleteCourse(
++            @PathVariable int id
++    ){
++        courseService.deleteCourse(id);
++        // 204 no content
++        return  ResponseEntity.noContent().build();
++    }
+ }
+Index: demo/src/main/java/com/example/demo/dto/CourseResponse.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.demo.dto;\r\n\r\npublic class CourseResponse {\r\n}\r\n
+===================================================================
+diff --git a/demo/src/main/java/com/example/demo/dto/CourseResponse.java b/demo/src/main/java/com/example/demo/dto/CourseResponse.java
+--- a/demo/src/main/java/com/example/demo/dto/CourseResponse.java	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/java/com/example/demo/dto/CourseResponse.java	(date 1795712762365)
+@@ -1,4 +1,15 @@
+ package com.example.demo.dto;
+ 
++import lombok.AllArgsConstructor;
++import lombok.Getter;
++import lombok.NoArgsConstructor;
++import lombok.Setter;
++
++@Getter
++@Setter
++@NoArgsConstructor
++@AllArgsConstructor
+ public class CourseResponse {
+-}
++    private int id;
++    private String courseName;
++}
+\ No newline at end of file
+Index: demo/src/main/java/com/example/demo/repository/CustomerRepository.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.demo.repository;\r\n\r\npublic class CustomerRepository {\r\n}\r\n
+===================================================================
+diff --git a/demo/src/main/java/com/example/demo/repository/CustomerRepository.java b/demo/src/main/java/com/example/demo/repository/CustomerRepository.java
+--- a/demo/src/main/java/com/example/demo/repository/CustomerRepository.java	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/java/com/example/demo/repository/CustomerRepository.java	(date 1796748402456)
+@@ -1,4 +1,6 @@
+ package com.example.demo.repository;
+ 
+-public class CustomerRepository {
++import com.example.demo.entity.Customer;
++import org.springframework.data.jpa.repository.JpaRepository;
++public interface CustomerRepository extends JpaRepository<Customer, Long>{
+ }
+Index: demo/src/main/java/com/example/demo/repository/CourseRepository.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.demo.repository;\r\n\r\npublic class CourseRepository {\r\n}\r\n
+===================================================================
+diff --git a/demo/src/main/java/com/example/demo/repository/CourseRepository.java b/demo/src/main/java/com/example/demo/repository/CourseRepository.java
+--- a/demo/src/main/java/com/example/demo/repository/CourseRepository.java	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/java/com/example/demo/repository/CourseRepository.java	(date 1795624622874)
+@@ -1,4 +1,6 @@
+ package com.example.demo.repository;
++import com.example.demo.Course;
++import org.springframework.data.jpa.repository.JpaRepository;
++public interface CourseRepository  extends JpaRepository<Course, Integer> {
+ 
+-public class CourseRepository {
+ }
+Index: demo/src/main/java/com/example/demo/Service/CustomerService.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.demo.Service;\r\n\r\npublic class CustomerService {\r\n}\r\n
+===================================================================
+diff --git a/demo/src/main/java/com/example/demo/Service/CustomerService.java b/demo/src/main/java/com/example/demo/Service/CustomerService.java
+--- a/demo/src/main/java/com/example/demo/Service/CustomerService.java	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/java/com/example/demo/Service/CustomerService.java	(date 1796749113530)
+@@ -1,4 +1,63 @@
+ package com.example.demo.Service;
+ 
++import com.example.demo.dto.CustomerRequest;
++import com.example.demo.dto.CustomerResponse;
++import com.example.demo.entity.Customer;
++import com.example.demo.repository.CustomerRepository;
++import org.springframework.http.HttpStatus;
++import org.springframework.stereotype.Service;
++import org.springframework.transaction.annotation.Transactional;
++import org.springframework.web.server.ResponseStatusException;
++
++import java.util.List;
++import java.util.Optional;
++
++@Service
+ public class CustomerService {
+-}
++
++    private final CustomerRepository customerRepository;
++
++    public CustomerService(CustomerRepository customerRepository) {
++        this.customerRepository = customerRepository;
++    }
++
++    @Transactional
++    public CustomerResponse saveCustomer(CustomerRequest request) {
++        Customer customer = request.toEntity();
++        return CustomerResponse.toCustomerEntity(customerRepository.save(customer));
++    }
++
++    @Transactional(readOnly = true)
++    public List<CustomerResponse> getAllCustomers() {
++        return customerRepository.findAll()
++                .stream()
++                .map(CustomerResponse::toCustomerEntity)
++                .toList();
++    }
++
++    @Transactional(readOnly = true)
++    public Optional<CustomerResponse> getCustomerById(long id) {
++        return customerRepository.findById(id)
++                .map(CustomerResponse::toCustomerEntity);
++    }
++
++    @Transactional
++    public CustomerResponse updateCustomer(long id, CustomerRequest request) {
++        Customer existingCustomer = findCustomerOrThrow(id);
++        existingCustomer.setFullName(request.fullName());
++        existingCustomer.setEmail(request.email());
++        existingCustomer.setPhone(request.phone());
++        return CustomerResponse.toCustomerEntity(customerRepository.save(existingCustomer));
++    }
++
++    @Transactional
++    public void deleteCustomer(long id) {
++        Customer existingCustomer = findCustomerOrThrow(id);
++        customerRepository.delete(existingCustomer);
++    }
++
++    private Customer findCustomerOrThrow(long id) {
++        return customerRepository.findById(id)
++                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found: " + id));
++    }
++}
+\ No newline at end of file
+Index: demo/src/main/java/com/example/demo/Service/CourseService.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.demo.Service;\r\n\r\npublic class CourseService {\r\n}\r\n
+===================================================================
+diff --git a/demo/src/main/java/com/example/demo/Service/CourseService.java b/demo/src/main/java/com/example/demo/Service/CourseService.java
+--- a/demo/src/main/java/com/example/demo/Service/CourseService.java	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/java/com/example/demo/Service/CourseService.java	(date 1795883398133)
+@@ -1,4 +1,118 @@
+ package com.example.demo.Service;
++import com.example.demo.Course;
++import com.example.demo.Student;
++import com.example.demo.StudentRepository;
++import com.example.demo.dto.CourseResponse;
++import com.example.demo.dto.StudentCourseResponse;
++import com.example.demo.repository.CourseRepository;
++import org.springframework.stereotype.Service;
++import  org.springframework.transaction.annotation.Transactional;
++import java.util.List;
++import java.util.stream.Collectors;
+ 
++@Service // service component
+ public class CourseService {
++    private final StudentRepository studentRepository;
++    // variable for repo
++    private final CourseRepository courseRepository;
++    //
++    public CourseService(StudentRepository studentRepository, CourseRepository courseRepository){
++        this.studentRepository = studentRepository;
++        this.courseRepository= courseRepository;
++    }
++    // get all courses
++    public List<Course> getAllCourses(){
++        return courseRepository.findAll();
++    }
++    //create course
++    public Course createCourse(Course course){
++        return courseRepository.save(course);
++    }
++    /// Update course
++    public Course updateCourse(int id, Course newCourse) {
++        Course course = courseRepository.findById(id)
++                .orElseThrow(() ->
++                        new RuntimeException("Course Not Found"));
++
++        course.setCourseName(newCourse.getCourseName());
++
++        return courseRepository.save(course);
++    }
++
++    // Delete course
++    public void deleteCourse(int id) {
++        courseRepository.deleteById(id);
++    }
++
++    @Transactional
++    public Course addCourseToStudent(int studentId, int courseId) {
++
++        Student student = studentRepository.findById(studentId)
++                .orElseThrow(() ->
++                        new RuntimeException("Student Not Found"));
++
++        Course course = courseRepository.findById(courseId)
++                .orElseThrow(() ->
++                        new RuntimeException("Course Not Found"));
++
++        boolean alreadyExists = student.getCourses()
++                .stream()
++                .anyMatch(c -> c.getId() == courseId);
++
++        if (!alreadyExists) {
++            student.getCourses().add(course);
++            studentRepository.save(student);
++        }
++
++        return course;
++    }
++
++    //get courses
++    public List<Course> getCoursesByStudent(int studentId){
++        Student student=studentRepository.findById(studentId)
++                .orElseThrow(()->
++                        new RuntimeException("Student Not Found"));
++        return student.getCourses();
++    }
++    // Convert Entity to DTO
++    private CourseResponse convertToResponse(Course course) {
++
++        return new CourseResponse(
++                course.getId(),
++                course.getCourseName()
++        );
++    }
++    public List<CourseResponse> getAllCoursesDTO(){
++        return courseRepository.findAll()
++                .stream()
++                .map(this::convertToResponse)
++                .toList();
++    }
++    public StudentCourseResponse getStudentCoursesDTO(int studentId) {
++
++        Student student = studentRepository.findById(studentId)
++                .orElseThrow(() ->
++                        new RuntimeException("Student Not Found"));
++
++        List<CourseResponse> courses = student.getCourses()
++                .stream()
++                .map(this::convertToResponse)
++                .collect(Collectors.toList());
++
++        return new StudentCourseResponse(
++                student.getId(),
++                student.getName(),
++                courses
++        );
++    }
++    //Transactional
++    @Transactional
++    public void testRollback(int studentId){
++        Student student =studentRepository.findById(studentId)
++                .orElseThrow(()->
++                        new RuntimeException("Student Not Found"));
++        student.setName("Test Rollback");
++        studentRepository.save(student);
++        throw new RuntimeException("Testing Rollback");
++    }
+ }
+Index: demo/src/main/java/com/example/demo/dto/CustomerRequest.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.demo.dto;\r\n\r\npublic class CustomerRequest {\r\n}\r\n
+===================================================================
+diff --git a/demo/src/main/java/com/example/demo/dto/CustomerRequest.java b/demo/src/main/java/com/example/demo/dto/CustomerRequest.java
+--- a/demo/src/main/java/com/example/demo/dto/CustomerRequest.java	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/java/com/example/demo/dto/CustomerRequest.java	(date 1796749028426)
+@@ -1,4 +1,17 @@
+ package com.example.demo.dto;
+ 
+-public class CustomerRequest {
+-}
++import com.example.demo.entity.Customer;
++
++public record CustomerRequest(
++        String fullName,
++        String email,
++        String phone
++) {
++    public Customer toEntity() {
++        Customer customer = new Customer();
++        customer.setFullName(fullName);
++        customer.setEmail(email);
++        customer.setPhone(phone);
++        return customer;
++    }
++}
+\ No newline at end of file
+Index: demo/src/main/java/com/example/demo/entity/Customer.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.demo.entity;\r\n\r\npublic class Customer {\r\n}\r\n
+===================================================================
+diff --git a/demo/src/main/java/com/example/demo/entity/Customer.java b/demo/src/main/java/com/example/demo/entity/Customer.java
+--- a/demo/src/main/java/com/example/demo/entity/Customer.java	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/java/com/example/demo/entity/Customer.java	(date 1796662426746)
+@@ -1,4 +1,24 @@
+ package com.example.demo.entity;
+ 
++import jakarta.persistence.Entity;
++import jakarta.persistence.GeneratedValue;
++import jakarta.persistence.GenerationType;
++import jakarta.persistence.Id;
++import jakarta.persistence.Table;
++import lombok.Getter;
++import lombok.NoArgsConstructor;
++import lombok.Setter;
++
++@Getter
++@Setter
++@NoArgsConstructor
++@Entity
++@Table(name="customers")
+ public class Customer {
++    @Id
++    @GeneratedValue(strategy = GenerationType.IDENTITY)
++    long id;
++    String fullName;
++    String email;
++    String phone;
+ }

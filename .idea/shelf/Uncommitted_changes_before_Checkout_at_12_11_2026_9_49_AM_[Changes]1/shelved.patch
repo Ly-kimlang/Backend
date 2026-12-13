@@ -1,0 +1,436 @@
+Index: demo/src/main/java/com/example/demo/Controller/AccountController.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.demo.Controller;\r\n\r\nimport com.example.demo.Service.AccountService;\r\nimport com.example.demo.entity.Account;\r\nimport org.springframework.web.bind.annotation.*;\r\n\r\nimport java.util.List;\r\nimport java.util.Optional;\r\n\r\n@RestController\r\n@RequestMapping(\"/accounts\")\r\npublic class AccountController {\r\n\r\n    private final AccountService accountService;\r\n\r\n    public AccountController(AccountService accountService) {\r\n        this.accountService = accountService;\r\n    }\r\n\r\n    @PostMapping\r\n    public Account createAccount(@RequestBody Account account) {\r\n        return accountService.createAccount(account);\r\n    }\r\n\r\n    @GetMapping\r\n    public List<Account> getAllAccounts() {\r\n        return accountService.getAllAccounts();\r\n    }\r\n\r\n    @GetMapping(\"/{id}\")\r\n    public Optional<Account> getAccountById(@PathVariable Integer id) {\r\n        return accountService.getAccountById(id);\r\n    }\r\n    @PutMapping(\"/{id}\")\r\n    public Account updateAccount(@PathVariable Integer id, @RequestBody Account account) {\r\n        return accountService.updateAccount(id, account);\r\n    }\r\n    @DeleteMapping(\"/{id}\")\r\n    public void deleteAccount(@PathVariable Integer id){\r\n        accountService.deleteAccount(id);\r\n    }\r\n\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/demo/src/main/java/com/example/demo/Controller/AccountController.java b/demo/src/main/java/com/example/demo/Controller/AccountController.java
+--- a/demo/src/main/java/com/example/demo/Controller/AccountController.java	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/java/com/example/demo/Controller/AccountController.java	(date 1796953483519)
+@@ -1,11 +1,14 @@
+ package com.example.demo.Controller;
+ 
+ import com.example.demo.Service.AccountService;
+-import com.example.demo.entity.Account;
++import com.example.demo.dto.AccounResponse;
++import com.example.demo.dto.AccountRequest;
++import jakarta.validation.Valid;
++import org.springframework.http.HttpStatus;
+ import org.springframework.web.bind.annotation.*;
++import org.springframework.web.server.ResponseStatusException;
+ 
+ import java.util.List;
+-import java.util.Optional;
+ 
+ @RestController
+ @RequestMapping("/accounts")
+@@ -18,26 +21,37 @@
+     }
+ 
+     @PostMapping
+-    public Account createAccount(@RequestBody Account account) {
+-        return accountService.createAccount(account);
++    @ResponseStatus(HttpStatus.CREATED)
++    public AccounResponse saveAccount(
++            @Valid
++            @RequestBody AccountRequest accountRequest) {
++        return accountService.saveAccount(accountRequest);
+     }
+ 
+     @GetMapping
+-    public List<Account> getAllAccounts() {
++    public List<AccounResponse> getAllAccounts() {
+         return accountService.getAllAccounts();
+     }
+ 
+     @GetMapping("/{id}")
+-    public Optional<Account> getAccountById(@PathVariable Integer id) {
+-        return accountService.getAccountById(id);
++    public AccounResponse getAccountById(
++            @PathVariable Integer id) {
++        return accountService.getAccountById(id)
++                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+     }
++
+     @PutMapping("/{id}")
+-    public Account updateAccount(@PathVariable Integer id, @RequestBody Account account) {
+-        return accountService.updateAccount(id, account);
++    public AccounResponse updateAccount(
++            @PathVariable Integer id,
++            @RequestBody AccountRequest accountRequest) {
++        return accountService.updateAccount(id, accountRequest);
+     }
++
+     @DeleteMapping("/{id}")
+-    public void deleteAccount(@PathVariable Integer id){
++    @ResponseStatus(HttpStatus.NO_CONTENT)
++    public void deleteAccount(@PathVariable Integer id) {
+         accountService.deleteAccount(id);
+     }
+ 
++
+ }
+\ No newline at end of file
+Index: demo/src/main/java/com/example/demo/Service/AccountService.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.demo.Service;\r\n\r\nimport com.example.demo.entity.Account;\r\nimport com.example.demo.repository.AccountRepository;\r\nimport org.springframework.http.HttpStatus;\r\nimport org.springframework.stereotype.Service;\r\nimport org.springframework.web.server.ResponseStatusException;\r\n\r\nimport java.util.List;\r\nimport java.util.Optional;\r\n\r\n@Service\r\npublic class AccountService {\r\n\r\n    private final AccountRepository accountRepository;\r\n\r\n    public AccountService(AccountRepository accountRepository) {\r\n        this.accountRepository = accountRepository;\r\n    }\r\n\r\n    public Account createAccount(Account account) {\r\n        return accountRepository.save(account);\r\n    }\r\n\r\n    public List<Account> getAllAccounts() {\r\n        return accountRepository.findAll();\r\n    }\r\n\r\n    public Optional<Account> getAccountById(Integer id) {\r\n        return accountRepository.findById(id);\r\n    }\r\n    /*public Account updateAccount(Integer id, Account NewAccount){\r\n        Account account = getAccountById(id)\r\n                .orElseThrow(() -> new RuntimeException(\"Account not found with id \" + id));\r\n\r\n        account.setAccountName(NewAccount.getAccountName());\r\n        account.setBalance(NewAccount.getBalance());\r\n\r\n                return accountRepository.save(account);\r\n\r\n    }*/\r\n    public Account updateAccount(Integer id, Account account) {\r\n        Account exitedAccount = accountRepository.findById(id)\r\n                .orElseThrow(()->\r\n                        new ResponseStatusException(HttpStatus.NOT_FOUND));\r\n        exitedAccount.setAccountName(account.getAccountName());\r\n        exitedAccount.setBalance(account.getBalance());\r\n        return accountRepository.save(exitedAccount);\r\n    }\r\n    public void deleteAccount( Integer id){\r\n        Account exitedAccount = accountRepository.findById(id)\r\n                .orElseThrow(()->\r\n                        new ResponseStatusException(HttpStatus.NOT_FOUND));\r\n        accountRepository.delete(exitedAccount);\r\n    }\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/demo/src/main/java/com/example/demo/Service/AccountService.java b/demo/src/main/java/com/example/demo/Service/AccountService.java
+--- a/demo/src/main/java/com/example/demo/Service/AccountService.java	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/java/com/example/demo/Service/AccountService.java	(date 1796354217046)
+@@ -1,9 +1,12 @@
+ package com.example.demo.Service;
+ 
++import com.example.demo.dto.AccounResponse;
++import com.example.demo.dto.AccountRequest;
+ import com.example.demo.entity.Account;
+ import com.example.demo.repository.AccountRepository;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.stereotype.Service;
++import org.springframework.transaction.annotation.Transactional;
+ import org.springframework.web.server.ResponseStatusException;
+ 
+ import java.util.List;
+@@ -18,39 +21,42 @@
+         this.accountRepository = accountRepository;
+     }
+ 
+-    public Account createAccount(Account account) {
+-        return accountRepository.save(account);
+-    }
++    public AccounResponse saveAccount(AccountRequest accountRequest) {
++        Account account = new Account();
++        account.setAccountName(accountRequest.accountName());
++        account.setBalance(accountRequest.balance());
+ 
+-    public List<Account> getAllAccounts() {
+-        return accountRepository.findAll();
++        return AccounResponse.toAccountEntity(accountRepository.save(account));
+     }
+ 
+-    public Optional<Account> getAccountById(Integer id) {
+-        return accountRepository.findById(id);
++    public List<AccounResponse> getAllAccounts() {
++        return accountRepository.findAll()
++                .stream()
++                .map(AccounResponse::toAccountEntity)
++                .toList();
+     }
+-    /*public Account updateAccount(Integer id, Account NewAccount){
+-        Account account = getAccountById(id)
+-                .orElseThrow(() -> new RuntimeException("Account not found with id " + id));
+-
+-        account.setAccountName(NewAccount.getAccountName());
+-        account.setBalance(NewAccount.getBalance());
+ 
+-                return accountRepository.save(account);
++    public Optional<AccounResponse> getAccountById(Integer id) {
++        return accountRepository.findById(id)
++                .map(AccounResponse::toAccountEntity);
++    }
+ 
+-    }*/
+-    public Account updateAccount(Integer id, Account account) {
+-        Account exitedAccount = accountRepository.findById(id)
+-                .orElseThrow(()->
+-                        new ResponseStatusException(HttpStatus.NOT_FOUND));
+-        exitedAccount.setAccountName(account.getAccountName());
+-        exitedAccount.setBalance(account.getBalance());
+-        return accountRepository.save(exitedAccount);
++    @Transactional
++    public AccounResponse updateAccount(Integer id, AccountRequest request) {
++        Account existingAccount = findAccountOrThrow(id);
++        existingAccount.setAccountName(request.accountName());
++        existingAccount.setBalance(request.balance());
++        return AccounResponse.toAccountEntity(accountRepository.save(existingAccount));
+     }
+-    public void deleteAccount( Integer id){
+-        Account exitedAccount = accountRepository.findById(id)
+-                .orElseThrow(()->
+-                        new ResponseStatusException(HttpStatus.NOT_FOUND));
+-        accountRepository.delete(exitedAccount);
++
++    @Transactional
++    public void deleteAccount(Integer id) {
++        Account existingAccount = findAccountOrThrow(id);
++        accountRepository.delete(existingAccount);
++    }
++
++    private Account findAccountOrThrow(Integer id) {
++        return accountRepository.findById(id)
++                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+     }
+ }
+\ No newline at end of file
+Index: demo/pom.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\r\n\txsi:schemaLocation=\"http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd\">\r\n\t<modelVersion>4.0.0</modelVersion>\r\n\t<parent>\r\n\t\t<groupId>org.springframework.boot</groupId>\r\n\t\t<artifactId>spring-boot-starter-parent</artifactId>\r\n\t\t<version>4.1.2</version>\r\n\t\t<relativePath/> <!-- lookup parent from repository -->\r\n\t</parent>\r\n\t<groupId>com.example</groupId>\r\n\t<artifactId>demo</artifactId>\r\n\t<version>0.0.1-SNAPSHOT</version>\r\n\t<name>demo</name>\r\n\t<description/>\r\n\t<url/>\r\n\t<licenses>\r\n\t\t<license/>\r\n\t</licenses>\r\n\t<developers>\r\n\t\t<developer/>\r\n\t</developers>\r\n\t<scm>\r\n\t\t<connection/>\r\n\t\t<developerConnection/>\r\n\t\t<tag/>\r\n\t\t<url/>\r\n\t</scm>\r\n\t<properties>\r\n\t\t<java.version>21</java.version>\r\n\t</properties>\r\n\t<dependencies>\r\n\t\t<dependency>\r\n\t\t\t<groupId>org.springframework.boot</groupId>\r\n\t\t\t<artifactId>spring-boot-starter</artifactId>\r\n\t\t</dependency>\r\n\r\n\t\t<dependency>\r\n\t\t\t<groupId>org.springframework.boot</groupId>\r\n\t\t\t<artifactId>spring-boot-starter-webmvc</artifactId>\r\n\t\t</dependency>\r\n\t\t<dependency>\r\n\t\t\t<groupId>com.mysql</groupId>\r\n\t\t\t<artifactId>mysql-connector-j</artifactId>\r\n\t\t\t<scope>runtime</scope>\r\n\t\t</dependency>\r\n\r\n\t\t<dependency>\r\n\t\t\t<groupId>org.springframework.boot</groupId>\r\n\t\t\t<artifactId>spring-boot-starter-test</artifactId>\r\n\t\t\t<scope>test</scope>\r\n\t\t</dependency>\r\n\t\t<dependency>\r\n\t\t\t<groupId>org.springframework.boot</groupId>\r\n\t\t\t<artifactId>spring-boot-starter-data-jpa</artifactId>\r\n\t\t</dependency>\r\n\t\t<dependency>\r\n\t\t\t<groupId>org.springframework.boot</groupId>\r\n\t\t\t<artifactId>spring-boot-starter-validation</artifactId>\r\n\t\t</dependency>\r\n\t\t<dependency>\r\n\t\t\t<groupId>org.projectlombok</groupId>\r\n\t\t\t<artifactId>lombok</artifactId>\r\n\t\t\t<optional>true</optional>\r\n\t\t</dependency>\r\n\t\t<dependency>\r\n\t\t\t<groupId>org.springframework.boot</groupId>\r\n\t\t\t<artifactId>spring-boot-h2console</artifactId>\r\n\t\t</dependency>\r\n\t\t<dependency>\r\n\t\t\t<groupId>com.h2database</groupId>\r\n\t\t\t<artifactId>h2</artifactId>\r\n\t\t\t<scope>runtime</scope>\r\n\t\t</dependency>\r\n\t\t<dependency>\r\n\t\t\t<groupId>org.springframework.boot</groupId>\r\n\t\t\t<artifactId>spring-boot-starter-security</artifactId>\r\n\t\t</dependency>\r\n\t</dependencies>\r\n\r\n\t<build>\r\n\t\t<plugins>\r\n\t\t\t<plugin>\r\n\t\t\t\t<groupId>org.springframework.boot</groupId>\r\n\t\t\t\t<artifactId>spring-boot-maven-plugin</artifactId>\r\n\t\t\t</plugin>\r\n\t\t</plugins>\r\n\t</build>\r\n\r\n</project>\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/demo/pom.xml b/demo/pom.xml
+--- a/demo/pom.xml	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/pom.xml	(date 1795970784977)
+@@ -76,6 +76,30 @@
+ 			<groupId>org.springframework.boot</groupId>
+ 			<artifactId>spring-boot-starter-security</artifactId>
+ 		</dependency>
++
++		<!-- JWT API -->
++		<dependency>
++			<groupId>io.jsonwebtoken</groupId>
++			<artifactId>jjwt-api</artifactId>
++			<version>0.12.6</version>
++		</dependency>
++
++		<!-- JWT Implementation -->
++		<dependency>
++			<groupId>io.jsonwebtoken</groupId>
++			<artifactId>jjwt-impl</artifactId>
++			<version>0.12.6</version>
++			<scope>runtime</scope>
++		</dependency>
++
++		<!-- JWT Jackson -->
++		<dependency>
++			<groupId>io.jsonwebtoken</groupId>
++			<artifactId>jjwt-jackson</artifactId>
++			<version>0.12.6</version>
++			<scope>runtime</scope>
++		</dependency>
++
+ 	</dependencies>
+ 
+ 	<build>
+Index: demo/src/main/resources/application.properties
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>spring.application.name=demo\r\nserver.port=8081\r\nspring.datasource.url=jdbc:mysql://localhost:3306/student_db\r\nspring.datasource.username=root\r\nspring.datasource.password=12345\r\n\r\nspring.jpa.hibernate.ddl-auto=update\r\nspring.jpa.show-sql=true\r\nspring.jpa.properties.hibernate.format_sql=true\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/demo/src/main/resources/application.properties b/demo/src/main/resources/application.properties
+--- a/demo/src/main/resources/application.properties	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/resources/application.properties	(date 1796952019313)
+@@ -1,9 +1,27 @@
+ spring.application.name=demo
+ server.port=8081
+-spring.datasource.url=jdbc:mysql://localhost:3306/student_db
++
++# Docker MySQL
++spring.datasource.url=jdbc:mysql://localhost:3307/banking_db
+ spring.datasource.username=root
+-spring.datasource.password=12345
++spring.datasource.password=280808
+ 
++# JPA
+ spring.jpa.hibernate.ddl-auto=update
+ spring.jpa.show-sql=true
+ spring.jpa.properties.hibernate.format_sql=true
++spring.jpa.generate-ddl=true
++# JWT
++jwt.secret=VGhpc0lzQVNlY3JldEtleUZvck15U3ByaW5nQm9vdEFwcGxpY2F0aW9uS2VjdXJpdHlLZXkxMjM0NTY3ODkw
++
++# Hibernate Debug Logging
++logging.level.org.hibernate.tool.schema=TRACE
++logging.level.org.hibernate.tool.schema.internal=TRACE
++logging.level.org.hibernate.tool.schema.spi=TRACE
++logging.level.org.hibernate.orm.schema=TRACE
++logging.level.org.hibernate.SQL=DEBUG
++logging.level.org.hibernate.orm.boot=DEBUG
++logging.level.org.hibernate.boot.model.relational=DEBUG
++logging.level.org.hibernate.orm.jdbc.schema=TRACE
++
++
+Index: demo/src/main/java/com/example/demo/StudentRepository.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.demo;\r\n\r\nimport org.springframework.data.jpa.repository.JpaRepository;\r\nimport java.util.List;\r\n\r\nimport  org.springframework.data.jpa.repository.Query;\r\nimport org.springframework.data.repository.query.Param;\r\npublic interface StudentRepository\r\n        extends JpaRepository<Student, Integer> {\r\n    @Query(\"SELECT s FROM Student s WHERE s.major = :major\")\r\n    List<Student> searchByMajorCustom(@Param(\"major\") String major);\r\n\r\n    @Query(\"SELECT s FROM Student s WHERE s.age > :age\")\r\n    List<Student> findStudentsOlderThan(@Param(\"age\") int age);\r\n    List<Student> findByName(String name);\r\n\r\n    List<Student> findByNameContaining(String name);\r\n\r\n    List<Student> findByAgeGreaterThan(int age);\r\n\r\n    List<Student> findByAgeLessThan(int age);\r\n\r\n    List<Student> findByNameContainingIgnoreCase(String name);\r\n\r\n    List<Student> findByNameStartingWith(String name);\r\n\r\n    List<Student> findByNameEndingWith(String name);\r\n\r\n    List<Student> findByMajorAndAgeGreaterThan(String major, int age);\r\n\r\n    List<Student> findByNameOrMajor(String name, String major);\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/demo/src/main/java/com/example/demo/StudentRepository.java b/demo/src/main/java/com/example/demo/StudentRepository.java
+--- a/demo/src/main/java/com/example/demo/StudentRepository.java	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/java/com/example/demo/StudentRepository.java	(date 1795626524396)
+@@ -2,7 +2,7 @@
+ 
+ import org.springframework.data.jpa.repository.JpaRepository;
+ import java.util.List;
+-
++import com.example.demo.Student;
+ import  org.springframework.data.jpa.repository.Query;
+ import org.springframework.data.repository.query.Param;
+ public interface StudentRepository
+Index: demo/src/main/java/com/example/demo/DemoApplication.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.example.demo;\r\n\r\nimport org.springframework.boot.SpringApplication;\r\nimport org.springframework.boot.autoconfigure.SpringBootApplication;\r\n\r\n@SpringBootApplication\r\npublic class DemoApplication {\r\n\r\n\tpublic static void main(String[] args) {\r\n\t\tSpringApplication.run(DemoApplication.class, args);\r\n\t}\r\n\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/demo/src/main/java/com/example/demo/DemoApplication.java b/demo/src/main/java/com/example/demo/DemoApplication.java
+--- a/demo/src/main/java/com/example/demo/DemoApplication.java	(revision 5b9c3eed251ea3d8c6f12863567e185e7e2ec369)
++++ b/demo/src/main/java/com/example/demo/DemoApplication.java	(date 1796319311951)
+@@ -1,7 +1,19 @@
++
+ package com.example.demo;
+ 
++import jakarta.persistence.EntityManagerFactory;
++import jakarta.persistence.metamodel.EntityType;
++
++import org.hibernate.engine.spi.SessionFactoryImplementor;
++import org.hibernate.tool.schema.spi.SchemaManagementToolCoordinator;
++
++import org.springframework.boot.ApplicationRunner;
+ import org.springframework.boot.SpringApplication;
+ import org.springframework.boot.autoconfigure.SpringBootApplication;
++import org.springframework.context.annotation.Bean;
++
++import javax.sql.DataSource;
++import java.sql.Connection;
+ 
+ @SpringBootApplication
+ public class DemoApplication {
+@@ -10,4 +22,137 @@
+ 		SpringApplication.run(DemoApplication.class, args);
+ 	}
+ 
++	@Bean
++	ApplicationRunner databaseDiagnostic(
++			DataSource dataSource,
++			EntityManagerFactory entityManagerFactory
++	) {
++		return args -> {
++
++			// 1. DATABASE CONNECTION INFO
++			System.out.println("\n===== DATABASE INFO =====");
++
++			try (Connection connection = dataSource.getConnection()) {
++				var metadata = connection.getMetaData();
++
++				System.out.println("Database = "
++						+ connection.getCatalog());
++
++				System.out.println("Schema = "
++						+ connection.getSchema());
++
++				System.out.println("URL = "
++						+ metadata.getURL());
++			}
++
++			System.out.println("=========================\n");
++
++
++			// 2. MANAGED ENTITIES
++			System.out.println("===== ENTITY MANAGED =====");
++
++			for (EntityType<?> entity :
++					entityManagerFactory
++							.getMetamodel()
++							.getEntities()) {
++
++				System.out.println(
++						"ENTITY = " + entity.getName()
++				);
++			}
++
++			System.out.println("==========================\n");
++
++
++			// 3. SESSION FACTORY
++			SessionFactoryImplementor sessionFactory =
++					entityManagerFactory.unwrap(
++							SessionFactoryImplementor.class
++					);
++
++			var properties = sessionFactory.getProperties();
++
++
++			// 4. HIBERNATE SETTINGS
++			System.out.println("===== HIBERNATE SETTINGS =====");
++
++			System.out.println(
++					"hibernate.hbm2ddl.auto = "
++							+ properties.get("hibernate.hbm2ddl.auto")
++			);
++
++			System.out.println("===============================\n");
++
++
++			// 5. APP USER MAPPING
++			System.out.println("===== APP USER MAPPING =====");
++
++			var appUserMapping =
++					sessionFactory.getRuntimeMetamodels()
++							.getMappingMetamodel()
++							.getEntityDescriptor(AppUser.class);
++
++			System.out.println(
++					"ENTITY NAME = "
++							+ appUserMapping.getEntityName()
++			);
++
++			System.out.println(
++					"TABLE NAME = "
++							+ appUserMapping.getTableName()
++			);
++
++			System.out.println("============================\n");
++
++
++			// 6. ROOT ACTION GROUPING
++			System.out.println("===== ROOT ACTION GROUPING =====");
++
++			var actionGrouping =
++					SchemaManagementToolCoordinator
++							.ActionGrouping
++							.interpret(properties);
++
++			System.out.println(
++					"DATABASE ACTION = "
++							+ actionGrouping.databaseAction()
++			);
++
++			System.out.println(
++					"SCRIPT ACTION = "
++							+ actionGrouping.scriptAction()
++			);
++
++			System.out.println(
++					"CONTRIBUTOR = "
++							+ actionGrouping.contributor()
++			);
++
++			System.out.println("================================\n");
++
++
++			// 7. SCHEMA MANAGEMENT TOOL
++			System.out.println("===== SCHEMA TOOL =====");
++
++			var schemaTool =
++					sessionFactory.getServiceRegistry()
++							.getService(
++									org.hibernate.tool.schema.spi
++											.SchemaManagementTool.class
++							);
++
++			System.out.println(
++					"SCHEMA TOOL = " + schemaTool
++			);
++
++			var schemaMigrator =
++					schemaTool.getSchemaMigrator(properties);
++
++			System.out.println(
++					"SCHEMA MIGRATOR = " + schemaMigrator
++			);
++
++			System.out.println("=======================\n");
++		};
++	}
+ }
