@@ -7,6 +7,8 @@ import com.example.demo.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import org.springframework.http.HttpMethod;
+
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -78,17 +80,22 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
+                        // Authentication endpoints
                         .requestMatchers("/auth/**").permitAll()
 
-                        // GET students អនុញ្ញាត USER និង ADMIN
+                        // TEMPORARY: Customer API testing
+                        .requestMatchers("/customers/**").permitAll()
+
+                        // GET students: USER and ADMIN
                         .requestMatchers(
-                                org.springframework.http.HttpMethod.GET,
+                                HttpMethod.GET,
                                 "/students/**"
                         ).hasAnyRole("USER", "ADMIN")
 
-                        // Method ផ្សេងៗលើ students ត្រូវការ ADMIN
+                        // Other student methods: ADMIN only
                         .requestMatchers("/students/**").hasRole("ADMIN")
 
+                        // Other endpoints require authentication
                         .anyRequest().authenticated()
                 )
 
