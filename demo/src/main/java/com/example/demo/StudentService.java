@@ -45,6 +45,7 @@ public class StudentService {
         Student student = getStudentById(id);//find id and then edit
 
         student.setName(newStudent.getName());
+        student.setEmail(newStudent.getEmail());
         student.setAge(newStudent.getAge());
         student.setMajor(newStudent.getMajor());
 
@@ -58,16 +59,16 @@ public class StudentService {
     }
 
     //connect to studentResponse
-    public StudentResponse convertToResponse(Student student) {//convertToResponse()៖ បម្លែង Entity ទៅ DTO។
-        return new StudentResponse(//  create new response DTO
+    public StudentResponse convertToResponse(Student student) {
+        return new StudentResponse(
                 student.getId(),
                 student.getName(),
                 student.getAge(),
                 student.getMajor(),
-                // it call Ternary operator
-                student.getProfile() !=null
-                ? student.getProfile().getAddress()
-                        :null
+                student.getProfile() != null
+                        ? student.getProfile().getAddress()
+                        : null,
+                student.getEmail()
         );
     }
 
@@ -157,11 +158,14 @@ public class StudentService {
     public Student convertToEntity(StudentRequest request){
         Student student = new Student();
                 student.setName(request.getName());
+                student.setEmail(request.getEmail());
                 student.setAge(request.getAge());
                 student.setMajor(request.getMajor());
                 Profile profile=new Profile();
                 profile.setAddress(request.getAddress());
                 student.setProfile(profile);
+        System.out.println("Email from Request: " + request.getEmail());
+        System.out.println("Email from Entity: " + student.getEmail());
                 return student;
     }
 

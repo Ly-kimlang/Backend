@@ -1,39 +1,92 @@
 
 package com.example.demo.exception;
 
+import com.example.demo.general.ErrorResponse;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import java.util.List;
-import java.util.stream.Collectors;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Handle ResponseStatusException
-    @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<String> handleResponseStatusException(
-            ResponseStatusException ex) {
-
-        return ResponseEntity
-                .status(ex.getStatusCode())
-                .body(ex.getReason());
-    }
-
-    // Handle Validation Error
+    // 400: @Valid failed
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<List<String>> handleValidationException(
+    public ResponseEntity<ErrorResponse> handleValidation(
             MethodArgumentNotValidException ex) {
 
-        List<String> errors = ex.getBindingResult()
-                .getFieldErrors()
-                .stream()
-                .map(error ->
-                        error.getField() + ": " + error.getDefaultMessage())
-                .collect(Collectors.toList());
+        Map<String, String> errors = new LinkedHashMap<>();
 
-        return ResponseEntity.badRequest().body(errors);
+        ex.getBindingResult().getFieldErrors()
+                .forEach(error -> errors.putIfAbsent(
+                        error.getField(),
+                        error.getDefaultMessage()
+                ));
+
+        return build(HttpStatus.BAD_REQUEST, "Validation failed", errors);
+    }
+
+    // 400: Broken JSON
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleBadJson(
+            HttpMessageNotReadableException ex) {
+
+        return build(
+                HttpStatus.BAD_REQUEST,
+                "Request body is missing or malformed",
+                null
+        );
+    }
+
+    // 400: Type mismatch
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex) {
+
+        return build(
+                HttpStatus.BAD_REQUEST,
+                "Invalid value for '" + ex.getName() + "'",
+                null
+        );
+    }
+
+    // 404: Not found
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(
+            ResourceNotFoundException ex) {
+
+        return build(HttpStatus.NOT_FOUND, ex.getMessage(), null);
+    }
+
+    // 409: Already exists
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicate(
+            DuplicateResourceException ex) {
+
+        return build(HttpStatus.CONFLICT, ex.getMessage(), null);
+    }
+
+    // Build Error Response
+    private ResponseEntity<ErrorResponse> build(
+            HttpStatus status,
+            String message,
+            Map<String, String> errors) {
+
+        ErrorResponse body = new ErrorResponse(
+                LocalDateTime.now(),
+                status.value(),
+                message,
+                errors
+        );
+
+        return ResponseEntity.status(status).body(body);
     }
 }

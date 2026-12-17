@@ -45,30 +45,31 @@ public class StudentController {
         return studentService.convertToResponse(savedStudent);// save student in mysql
     }
 
-
     // READ
     @GetMapping
     public List<StudentResponse> getStudents() {
         return studentService.getAllStudentResponse();//get all student
     }
+
     //update
     @PutMapping("/{id}")// get PUT request throught ID
     public StudentResponse updateStudent(
-            @PathVariable int id,
+            @PathVariable("id") int id,
             @Valid @RequestBody StudentRequest request// get request LSON from client
     ){
         Student student = studentService.convertToEntity(request);
         Student updateStudent=studentService.updateStudent(id,student);
         return studentService.convertToResponse(updateStudent);
     }
+
     //delete
     @DeleteMapping("/{id}")//delete request
-    public String deleteStudent(@PathVariable int id){
+    public String deleteStudent(@PathVariable("id") int id){
         studentService.deleteStudent(id);
         return "Student ID " + id + " Deleted Successfully!";
     }
     @GetMapping("/{id}")
-    public StudentResponse getStudentById(@PathVariable int id) {
+    public StudentResponse getStudentById(@PathVariable("id") int id) {
         Student student = studentService.getStudentById(id);
 
         return studentService.convertToResponse(student);

@@ -7,6 +7,7 @@ import java.util.List;
 @Entity
 @Table(name = "students")
 public class Student {
+    private String email;
 
     @ManyToMany
     @JoinTable(
@@ -14,6 +15,7 @@ public class Student {
             joinColumns = @JoinColumn(name = "student_id"),
             inverseJoinColumns = @JoinColumn(name = "course_id")
     )
+
     private List<Course> courses;
 
     @OneToMany(mappedBy = "student")
@@ -94,5 +96,12 @@ public class Student {
 
     public void setOrders(List<Order> orders) {
         this.orders = orders;
+    }
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 }

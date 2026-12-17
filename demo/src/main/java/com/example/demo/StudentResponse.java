@@ -8,16 +8,18 @@ public class StudentResponse {
     private int age;
     private String major;
     private String address;
+    private String email;
 
     public StudentResponse(
             int id, String name, int age,
-            String major, String address) {
+            String major, String address, String email) {
 
         this.id = id;
         this.name = name;
         this.age = age;
         this.major = major;
         this.address = address;
+        this.email= email;
     }
 
     public int getId() {
@@ -38,5 +40,13 @@ public class StudentResponse {
 
     public String getAddress() {
         return address;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 }
